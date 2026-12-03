@@ -1,0 +1,235 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Z652 Week 14: CollectionBuilder</title>
+  <link rel="stylesheet" href="dist/reset.css">
+  <link rel="stylesheet" href="dist/reveal.css">
+  <link rel="stylesheet" href="dist/theme/jawalsh.css">
+  <link rel="stylesheet" href="plugin/highlight/monokai.css">
+  <style type="text/css">
+	.reveal img {
+	  max-height: 500px;
+	  max-width: 100%;
+	  width: auto;
+	  height: auto;
+	  object-fit: contain;
+	  border: 1px solid black;
+	}
+    .reveal .small {font-size: 0.72em;}
+    .reveal .smaller {font-size: 0.60em;}
+    .reveal .columns {display: flex; gap: 2em; text-align: left;}
+    .reveal .columns > div {flex: 1;}
+    .reveal .activity {text-align: left;}
+    .reveal .activity h2 {text-align: center;}
+    .reveal .workflow {font-size: 0.8em; text-align: center;}
+    .reveal table {font-size: 0.72em;}
+    .reveal .tight li {margin-bottom: 0.2em;}
+	.reveal .full-image img {
+  		max-width: 100%;
+		max-height: 100%;
+	    width: auto;
+		height: auto;
+		margin: 0;
+		object-fit: contain;
+	}
+  </style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+<section data-markdown data-separator="^<!-- slide -->\r?$">
+<textarea data-template>
+# CollectionBuilder
+## Creating and Customizing Pages
+Z652 · Digital Libraries · Week 14 · December 3
+
+<!-- slide -->
+
+## Where should a visitor begin?
+
+Imagine a visitor who has never seen your collection.
+
+- What would help them understand an item?
+- Which item would you show first, and why?
+- What should they be able to explore from there?
+
+Today: build a page around those decisions and give visitors a route to it from Home.
+
+<!-- slide -->
+<!-- .slide: class="small" -->
+## Create `pages/collection-context.md`
+
+```markdown
+---
+title: Collection Context
+layout: page
+permalink: /collection-context.html
+---
+
+# Collection Context
+
+What can a photograph tell us about how this
+organization presented itself to the public?
+```
+
+**Title** describes the page, **layout** selects its template, and **permalink** sets its site path. Write the visible heading and text below the front matter.
+
+**Collection Context** is just an example title for a contextual section. You may title your contextual page(s) whatever you wish. 
+
+<!-- slide -->
+<!-- .slide: class="small" -->
+## Add the page to the menu
+
+In `_data/config-nav.csv`, add a row under the existing header.
+
+```csv
+display_name,stub,dropdown_parent
+Collection Context,/collection-context.html,
+```
+
+Match the **stub** to the **permalink**. The blank third field makes this a top-level link. Place the row where you want the link to appear.
+
+After the build, open the page directly, then click through from the menu.
+
+<!-- slide -->
+<!-- .slide: class="activity small" -->
+## Activity 1 · Create a page (10 min)
+
+1. Choose a purpose: historical context, an item spotlight, or a theme.
+2. Add a Markdown page with a unique permalink, a heading, and two or three sentences addressed to your audience.
+3. Add its navigation row. Preview locally or commit and open the site after the build.
+
+**Show a partner:** your front matter and nav row, then the link and page once the build finishes.
+
+<!-- slide -->
+<!-- .slide: class="small" -->
+## Feature Includes · Embed one object
+
+```liquid
+{% include feature/image.html objectid="demo_001"
+   width="75" caption="Frank B. Robinson at the organ" %}
+```
+
+- `feature/image.html` is the template in `_includes/feature/`.
+- `objectid` selects the metadata record. Substitute an ID from your project.
+- `width` is a percentage. `caption` supplies the visible caption.
+
+Paste the tag on its own line, with a blank line before and after. Add prose that tells the visitor what to look for.
+
+<!-- slide -->
+<!-- .slide: class="small" -->
+## Feature Includes · Explore related items
+
+```liquid
+{% include feature/cloud.html fields="subject" min="1" %}
+```
+
+Choose a populated metadata field. Click a term in the rendered cloud and check the browse results.
+
+**Try changing `min` from `"1"` to `"2"`.** Which terms disappear? What changes for a visitor exploring the collection?
+
+<!-- slide -->
+<!-- .slide: class="small" -->
+## Choose a feature for the visitor’s task
+
+| Visitor needs to… | Try… |
+|---|---|
+| Inspect, read, listen, or watch in context | Image, PDF, audio, or video |
+| See related material hosted elsewhere | External media with a supported URL |
+| Browse items by a shared value | Metadata term cloud |
+| Follow a sequence of curated events | TimelineJS |
+| Find a next step or expand a section | Button, card, or accordion |
+| See a notice or open supplemental detail | Alert or modal |
+
+Find working examples and code in the [Feature Includes Bonanza](https://collectionbuilder.github.io/collectionbuilder-gh/feature_options.html).
+
+<!-- slide -->
+<!-- .slide: class="activity small" -->
+## Activity 2 · Add two feature types (15 min)
+
+1. Open the [Bonanza](https://collectionbuilder.github.io/collectionbuilder-gh/feature_options.html) and copy two different examples.
+2. Substitute your own object IDs, URLs, or metadata fields.
+3. Change one option, such as a caption, width, or cloud threshold.
+4. Check the result and follow its links or try its controls.
+
+**Show a partner:** what each feature lets your visitor do. Check comments in `_includes/feature/` for options supported by your copy of the template.
+
+<!-- slide -->
+<!-- .slide: class="small" -->
+## Home · Banner and introduction
+
+| To change… | Open… |
+|---|---|
+| Banner image | `_data/theme.yml` → `featured-image` |
+| Banner framing | `_data/theme.yml` → `home-banner-image-position` and `home-title-y-padding` |
+| Default description card text | `_config.yml` → `description` |
+| Home cards and additional includes | `_layouts/home-infographic.html` |
+
+Choose an image that represents the collection. Preview the title and crop at desktop and phone widths.
+
+<!-- slide -->
+<!-- .slide: class="small" -->
+## Home · Give visitors a place to start
+
+In `_layouts/home-infographic.html`, place a link just after the description include.
+
+```html
+<a class="btn btn-outline-primary"
+   href="{{ '/collection-context.html' | relative_url }}">
+  Explore the collection context
+</a>
+```
+
+`relative_url` accounts for the project site's base path. You can also place a Feature Include inside an existing homepage column.
+
+**Try it:** click from Home to the page, then from the page to a collection item.
+
+<!-- slide -->
+<!-- .slide: class="activity small" -->
+## Activity 3 · Revise Home (8 min)
+
+1. Pick a representative banner image and set `featured-image`.
+2. Revise the introduction so visitors know what the collection contains and why it matters.
+3. Give visitors a route into the collection: a link to your new page, a featured item, or an appropriate Feature Include.
+
+Start with the change that best serves your collection. Finish and verify the others in lab.
+
+<!-- slide -->
+<!-- .slide: class="small" -->
+## Final project · What you’ll submit
+
+- **Project memo** with the published collection URL
+- **Completed CollectionBuilder site** with at least one advanced customization
+- **4–6-minute recorded walkthrough** of the completed site
+
+Show the collection and audience, how you selected the objects, how metadata helps visitors, and an advanced feature in use. Consult the Canvas assignment and rubric for submission details.
+
+<!-- slide -->
+<!-- .slide: class="activity small" -->
+## Project lab · Test the visitor’s route
+
+- Finish your page, two Feature Includes, and homepage revisions.
+- Ask a partner to start at Home and find the contextual page, then follow a feature to an item or relevant browse results.
+- Fix one point where your partner hesitates or a link fails. Retest on the published site.
+- Use the remaining time on your site, memo, or walkthrough.
+
+If you’re stuck, bring the source file, the expected result, and the URL or build error to an instructor for help.
+</textarea>
+</section>
+</div>
+</div>
+<script src="dist/reveal.js"></script>
+<script src="plugin/notes/notes.js"></script>
+<script src="plugin/markdown/markdown.js"></script>
+<script src="plugin/highlight/highlight.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: true,
+    plugins: [ RevealMarkdown, RevealHighlight, RevealNotes ]
+  });
+</script>
+</body>
+</html>
